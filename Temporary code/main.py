@@ -4,6 +4,7 @@ import time
 import cv2
 from ultralytics import YOLO
 from calibration import StandingCalibration
+from movement_rules import MovementDetector
 
 MODEL_NAME = "yolo26n-pose.pt"
 FALLBACK_MODEL = "yolo11n-pose.pt"
@@ -29,7 +30,6 @@ def load_model():
         print(f"Could not load {MODEL_NAME}: {error}")
         print(f"Trying {FALLBACK_MODEL}")
         return YOLO(FALLBACK_MODEL)
-
 
 def pose_from_result(result, width, height):
     """Convert YOLO pixel points into the agreed normalized dictionary.
@@ -60,6 +60,7 @@ def pose_from_result(result, width, height):
         pose[name] = (x, y)
     return pose
 
+
 def label(frame, text, y, color=(255, 255, 255)):
     cv2.putText(frame, text, (15, y), cv2.FONT_HERSHEY_SIMPLEX,
                 0.55, color, 2)
@@ -75,6 +76,8 @@ def main():
             return
         calibrator = StandingCalibration()
         references = None
+        detector = None
+        last_display = None
         countdown_end = None
         print("One player only. Show your full body, including both ankles.")
         print("Focus the camera preview: Q = quit; C = recalibrate.")
@@ -97,7 +100,7 @@ def main():
 
             for x in (width // 3, 2 * width // 3):
                 cv2.line(frame, (x, 0), (x, height), (255, 255, 255), 1)
-            label(frame, "Calibration test | C: recalibrate | Q: quit", 25)
+            label(frame, "Movement test | C: recalibrate | Q: quit", 25)
 
             if references is None:
                 if now < countdown_end:
@@ -106,6 +109,7 @@ def main():
                     references = calibrator.update(pose, timestamp=now)
                     status = calibrator.status
                     if references is not None:
+                        detector = MovementDetector(references)
                         print("Calibration complete. Standing references:")
                         for name, value in references.items():
                             print(f"  {name}: {value:.4f}")
@@ -123,6 +127,19 @@ def main():
                     y = int(references[key] * height)
                     cv2.line(frame, (0, y), (width - 1, y), color, 1)
 
+            if detector is not None:
+                movement = detector.update(pose, timestamp=now)
+                if movement["tracking_ok"]:
+                    text = (f"LANE: {movement['target_lane']}  "
+                            f"POSTURE: {movement['vertical_action']}")
+                    label(frame, text, 105, (0, 255, 255))
+                else:
+                    text = "Waiting for stable full-body tracking."
+                    label(frame, text, 105, (0, 200, 255))
+                if text != last_display:
+                    print(text)
+                    last_display = text
+
             if pose["tracking_ok"]:
                 hx = (pose["left_hip"][0] + pose["right_hip"][0]) / 2
                 hy = (pose["left_hip"][1] + pose["right_hip"][1]) / 2
@@ -132,13 +149,15 @@ def main():
                 label(frame, "Need ONE player and reliable head-to-ankle tracking.",
                       height - 20, (0, 0, 255))
 
-            cv2.imshow("Subway calibration test", frame)
+            cv2.imshow("Subway movement test", frame)
             key = cv2.waitKey(1) & 0xFF
             if key == ord("q"):
                 break
             if key == ord("c"):
                 calibrator.reset()
                 references = None
+                detector = None
+                last_display = None
                 countdown_end = None
                 print("Recalibrating. Stand upright in the middle.")
     finally:
