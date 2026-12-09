@@ -1,15 +1,12 @@
-
 import math
 import time
 from statistics import mean
 
 # define the points we need for callibration and their order
-POINTS = (
-    "nose", "left_shoulder", "right_shoulder", "left_hip",
-    "right_hip", "left_ankle", "right_ankle",
-)
+POINTS = ("nose", "left_shoulder", "right_shoulder", "left_hip", "right_hip")
 
-# stability ratio: maximum allowed movement 
+
+# stability ratio: maximum allowed movement
 class StandingCalibration:
     def __init__(self, duration=2.5, min_samples=20, stability_ratio=0.04):
         if not math.isfinite(duration) or duration <= 0:
@@ -47,19 +44,16 @@ class StandingCalibration:
             if not isinstance(point, (tuple, list)) or len(point) != 2:
                 return False
             for value in point:
-                if (not isinstance(value, (int, float))
-                        or isinstance(value, bool)
-                        or not math.isfinite(value) or not 0 <= value <= 1):
+                if (
+                    not isinstance(value, (int, float))
+                    or isinstance(value, bool)
+                    or not math.isfinite(value)
+                    or not 0 <= value <= 1
+                ):
                     return False
         return True
 
     def update(self, pose, timestamp=None):
-        """Return None while collecting, then a dictionary of references.
-
-        timestamp is monotonic seconds (not milliseconds); omit it in the app.
-        Invalid tracking or excessive movement restarts the standing interval.
-        Once complete, references remain fixed until reset().
-        """
         if self.result is not None:
             return dict(self.result)
 
@@ -80,21 +74,26 @@ class StandingCalibration:
         shoulder_y = (pose["left_shoulder"][1] + pose["right_shoulder"][1]) / 2
         hip_y = (pose["left_hip"][1] + pose["right_hip"][1]) / 2
         hip_x = (pose["left_hip"][0] + pose["right_hip"][0]) / 2
-        ankle_y = (pose["left_ankle"][1] + pose["right_ankle"][1]) / 2
-        body_height = ankle_y - pose["nose"][1]
+        torso_height = hip_y - shoulder_y
 
-        if not (pose["nose"][1] < shoulder_y < hip_y < ankle_y
-                and body_height > 0.1 and 1 / 3 <= hip_x <= 2 / 3):
+        if not (
+            pose["nose"][1] < shoulder_y < hip_y
+            and torso_height > 0.05
+            and 0.40 <= hip_x <= 0.60
+        ):
             self._restart_collection("Stand upright in the middle column.")
             return None
 
         # Compare every landmark with the first sample to catch gradual drift.
         if self.samples:
             anchor = self.samples[0]
-            limit = self.stability_ratio * anchor["body_height"]
+            limit = self.stability_ratio * anchor["torso_height"]
             moved = any(
-                math.hypot(pose[name][0] - anchor["points"][name][0],
-                           pose[name][1] - anchor["points"][name][1]) > limit
+                math.hypot(
+                    pose[name][0] - anchor["points"][name][0],
+                    pose[name][1] - anchor["points"][name][1],
+                )
+                > limit
                 for name in POINTS
             )
             if moved:
@@ -104,24 +103,27 @@ class StandingCalibration:
         if self.started_at is None:
             self.started_at = now
 
-        self.samples.append({
-            # Chest is an estimated reference, not a measured anatomical point.
-            "chest_y": shoulder_y + 0.35 * (hip_y - shoulder_y),
-            "hip_y": hip_y,
-            "left_ankle_y": pose["left_ankle"][1],
-            "right_ankle_y": pose["right_ankle"][1],
-            "body_height": body_height,
-            "points": {name: tuple(pose[name]) for name in POINTS},
-        })
+        self.samples.append(
+            {
+                # Chest is an estimated reference, not a measured anatomical point.
+                "chest_y": shoulder_y + 0.35 * (hip_y - shoulder_y),
+                "hip_y": hip_y,
+                "shoulder_y": shoulder_y,
+                "torso_height": torso_height,
+                "points": {name: tuple(pose[name]) for name in POINTS},
+            }
+        )
 
         elapsed = now - self.started_at
-        self.progress = min(1.0, elapsed / self.duration,
-                            len(self.samples) / self.min_samples)
+        self.progress = min(
+            1.0, elapsed / self.duration, len(self.samples) / self.min_samples
+        )
         self.status = "Calibrating: keep standing still."
         if elapsed >= self.duration and len(self.samples) >= self.min_samples:
-            keys = ("chest_y", "hip_y", "left_ankle_y", "right_ankle_y", "body_height")
-            self.result = {key: mean(sample[key] for sample in self.samples)
-                           for key in keys}
+            keys = ("chest_y", "hip_y", "shoulder_y", "torso_height")
+            self.result = {
+                key: mean(sample[key] for sample in self.samples) for key in keys
+            }
             self.status = "Calibration complete."
             return dict(self.result)
         return None

@@ -1,8 +1,3 @@
-"""YOLO webcam calibration and movement preview. Put calibration.py beside this file.
-
-Run with the team's Python environment. Q quits; C recalibrates while the
-preview has focus. This test does not start Poki or send keyboard commands.
-"""
 import math
 import time
 
@@ -10,7 +5,9 @@ import cv2
 from ultralytics import YOLO
 from calibration import StandingCalibration
 from movement_rules import (
-    MovementDetector, LANE_LEFT_BOUNDARY, LANE_RIGHT_BOUNDARY,
+    MovementDetector,
+    LANE_LEFT_BOUNDARY,
+    LANE_RIGHT_BOUNDARY,
 )
 
 MODEL_NAME = "yolo26n-pose.pt"
@@ -25,10 +22,7 @@ POINT_INDICES = {
     "right_shoulder": 6,
     "left_hip": 11,
     "right_hip": 12,
-    "left_ankle": 15,
-    "right_ankle": 16,
 }
-
 
 def load_model():
     try:
@@ -40,38 +34,50 @@ def load_model():
 
 
 def pose_from_result(result, width, height):
-    """Convert YOLO pixel points into the agreed normalized dictionary.
+    def failed(reason):
+        return {"tracking_ok": False, "reason": reason}
 
-    Require exactly one detected person so calibration cannot silently mix
-    several players. Missing/low-confidence/out-of-frame points are invalid.
-    """
-    invalid = {"tracking_ok": False}
-    if (result.boxes is None or len(result.boxes) != 1
-            or result.keypoints is None or result.keypoints.conf is None):
-        return invalid
-    xy = result.keypoints.xy
-    scores = result.keypoints.conf
-    if len(xy) != 1 or len(scores) != 1 or width <= 0 or height <= 0:
-        return invalid
-    points = xy[0].cpu().numpy()
-    confidence = scores[0].cpu().numpy()
-    if len(points) < 17 or len(confidence) < 17:
-        return invalid
+    people = 0 if result.boxes is None else len(result.boxes)
+    if people != 1:
+        return failed(f"Detected {people} people. Need exactly 1.")
+
+    if result.keypoints is None or result.keypoints.conf is None:
+        return failed("No pose keypoints available.")
+
+    if width <= 0 or height <= 0:
+        return failed("Invalid camera frame size.")
+
+    points = result.keypoints.xy[0].cpu().numpy()
+    scores = result.keypoints.conf[0].cpu().numpy()
     pose = {"tracking_ok": True}
+
     for name, index in POINT_INDICES.items():
-        score = float(confidence[index])
+        if index >= len(points) or index >= len(scores):
+            return failed(f"Missing keypoint: {name}")
+
+        score = float(scores[index])
         x = float(points[index][0]) / width
         y = float(points[index][1]) / height
-        if (not all(math.isfinite(v) for v in (score, x, y))
-                or score < KP_CONF or not 0 <= x <= 1 or not 0 <= y <= 1):
-            return invalid
+
+        visible = (
+            math.isfinite(score)
+            and score >= KP_CONF
+            and 0 <= x <= 1
+            and 0 <= y <= 1
+        )
+
+        if not visible:
+            if name == "nose":
+                continue  # Keep tracking the shoulders and hips.
+            return failed(f"Cannot reliably see {name}.")
+
         pose[name] = (x, y)
+
     return pose
 
 
 def label(frame, text, y, color=(255, 255, 255)):
-    cv2.putText(frame, text, (15, y), cv2.FONT_HERSHEY_SIMPLEX,
-                0.55, color, 2)
+    cv2.putText(frame, text, (15, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2)
 
 
 def main():
@@ -102,20 +108,24 @@ def main():
             pose = pose_from_result(result, width, height)
             frame = result.plot()
             now = time.monotonic()
-            # Start countdown after the first inference (model warmup can be slow).
+
             if countdown_end is None:
                 countdown_end = now + COUNTDOWN_SECONDS
 
-            for x in (int(width * LANE_LEFT_BOUNDARY), int(width * LANE_RIGHT_BOUNDARY)):
+            for x in (
+                int(width * LANE_LEFT_BOUNDARY),
+                int(width * LANE_RIGHT_BOUNDARY),
+            ):
                 cv2.line(frame, (x, 0), (x, height), (255, 255, 255), 1)
             label(frame, "Movement test | C: recalibrate | Q: quit", 25)
 
             if references is None:
                 if now < countdown_end:
-                    status = f"Stand upright in middle: {math.ceil(countdown_end - now)}"
+                    status = (
+                        f"Stand upright in middle: {math.ceil(countdown_end - now)}"
+                    )
                 else:
-                    # StandingCalibration also checks centring; enforce our
-                    # narrower 40-20-40 centre here without changing its API.
+
                     centred = False
                     if pose["tracking_ok"]:
                         hip_x = (pose["left_hip"][0] + pose["right_hip"][0]) / 2
@@ -133,8 +143,12 @@ def main():
                 label(frame, status, 55, (0, 220, 255))
                 label(frame, f"Progress: {calibrator.progress:.0%}", 80)
             else:
-                label(frame, "Calibration complete - references stay fixed.", 55,
-                      (0, 255, 0))
+                label(
+                    frame,
+                    "Calibration complete - references stay fixed.",
+                    55,
+                    (0, 255, 0),
+                )
                 for key, color in (
                     ("chest_y", (255, 0, 255)),
                     ("hip_y", (0, 255, 255)),
@@ -147,8 +161,10 @@ def main():
             if detector is not None:
                 movement = detector.update(pose, timestamp=now)
                 if movement["tracking_ok"]:
-                    text = (f"LANE: {movement['target_lane']}  "
-                            f"POSTURE: {movement['vertical_action']}")
+                    text = (
+                        f"LANE: {movement['target_lane']}  "
+                        f"POSTURE: {movement['vertical_action']}"
+                    )
                     label(frame, text, 105, (0, 255, 255))
                 else:
                     text = "Waiting for stable full-body tracking."
@@ -160,11 +176,16 @@ def main():
             if pose["tracking_ok"]:
                 hx = (pose["left_hip"][0] + pose["right_hip"][0]) / 2
                 hy = (pose["left_hip"][1] + pose["right_hip"][1]) / 2
-                cv2.circle(frame, (int(hx * width), int(hy * height)),
-                           7, (0, 255, 0), -1)
+                cv2.circle(
+                    frame, (int(hx * width), int(hy * height)), 7, (0, 255, 0), -1
+                )
             else:
-                label(frame, "Need ONE player and reliable head-to-ankle tracking.",
-                      height - 20, (0, 0, 255))
+                label(
+                    frame,
+                    "Need ONE player and reliable head-to-ankle tracking.",
+                    height - 20,
+                    (0, 0, 255),
+                )
 
             cv2.imshow("Subway movement test", frame)
             key = cv2.waitKey(1) & 0xFF
