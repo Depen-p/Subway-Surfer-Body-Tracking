@@ -1,10 +1,17 @@
+"""YOLO webcam calibration and movement preview. Put calibration.py beside this file.
+
+Run with the team's Python environment. Q quits; C recalibrates while the
+preview has focus. This test does not start Poki or send keyboard commands.
+"""
 import math
 import time
 
 import cv2
 from ultralytics import YOLO
 from calibration import StandingCalibration
-from movement_rules import MovementDetector
+from movement_rules import (
+    MovementDetector, LANE_LEFT_BOUNDARY, LANE_RIGHT_BOUNDARY,
+)
 
 MODEL_NAME = "yolo26n-pose.pt"
 FALLBACK_MODEL = "yolo11n-pose.pt"
@@ -30,6 +37,7 @@ def load_model():
         print(f"Could not load {MODEL_NAME}: {error}")
         print(f"Trying {FALLBACK_MODEL}")
         return YOLO(FALLBACK_MODEL)
+
 
 def pose_from_result(result, width, height):
     """Convert YOLO pixel points into the agreed normalized dictionary.
@@ -98,7 +106,7 @@ def main():
             if countdown_end is None:
                 countdown_end = now + COUNTDOWN_SECONDS
 
-            for x in (width // 3, 2 * width // 3):
+            for x in (int(width * LANE_LEFT_BOUNDARY), int(width * LANE_RIGHT_BOUNDARY)):
                 cv2.line(frame, (x, 0), (x, height), (255, 255, 255), 1)
             label(frame, "Movement test | C: recalibrate | Q: quit", 25)
 
@@ -106,8 +114,17 @@ def main():
                 if now < countdown_end:
                     status = f"Stand upright in middle: {math.ceil(countdown_end - now)}"
                 else:
-                    references = calibrator.update(pose, timestamp=now)
+                    # StandingCalibration also checks centring; enforce our
+                    # narrower 40-20-40 centre here without changing its API.
+                    centred = False
+                    if pose["tracking_ok"]:
+                        hip_x = (pose["left_hip"][0] + pose["right_hip"][0]) / 2
+                        centred = LANE_LEFT_BOUNDARY <= hip_x <= LANE_RIGHT_BOUNDARY
+                    calibration_pose = pose if centred else {"tracking_ok": False}
+                    references = calibrator.update(calibration_pose, timestamp=now)
                     status = calibrator.status
+                    if pose["tracking_ok"] and not centred:
+                        status = "Move your hip centre into the middle 20% column."
                     if references is not None:
                         detector = MovementDetector(references)
                         print("Calibration complete. Standing references:")

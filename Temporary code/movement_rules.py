@@ -1,9 +1,20 @@
+"""Coder 2: classify body coordinates. No camera or keyboard dependencies.
+
+Input: the normalized pose dictionary and StandingCalibration references.
+Output: tracking_ok, target_lane, vertical_action. Outputs are STATES, not
+keypress events. Coder 3 must handle one-shot actions and game-lane estimates.
+"""
 import math
 import time
 
 
+# Shared with the preview so the drawing and detection agree.
+LANE_LEFT_BOUNDARY = 0.40
+LANE_RIGHT_BOUNDARY = 0.60
+
+
 class MovementDetector:
-    def __init__(self, references, lane_margin=0.04, stable_seconds=0.06,
+    def __init__(self, references, lane_margin=0.02, stable_seconds=0.06,
                  foot_rise_ratio=0.03, hip_rise_ratio=0.02,
                  crouch_margin_ratio=0.01):
         # Ratios are initial tuning values, not validated physical measurements.
@@ -16,8 +27,8 @@ class MovementDetector:
                     hip_rise_ratio, crouch_margin_ratio)
         if not all(math.isfinite(v) and v >= 0 for v in settings):
             raise ValueError("Settings must be finite and nonnegative.")
-        if lane_margin >= 1 / 6 or foot_rise_ratio == 0 or hip_rise_ratio == 0:
-            raise ValueError("Use lane_margin < 1/6 and positive jump thresholds.")
+        if lane_margin >= (LANE_RIGHT_BOUNDARY - LANE_LEFT_BOUNDARY) / 2 or foot_rise_ratio == 0 or hip_rise_ratio == 0:
+            raise ValueError("Use lane_margin < 0.10 and positive jump thresholds.")
         self.lane_margin = lane_margin
         self.stable_seconds = stable_seconds
         self.foot_rise_ratio = foot_rise_ratio
@@ -46,7 +57,7 @@ class MovementDetector:
         return True
 
     def _lane_candidate(self, x):
-        left, right, margin = 1 / 3, 2 / 3, self.lane_margin
+        left, right, margin = LANE_LEFT_BOUNDARY, LANE_RIGHT_BOUNDARY, self.lane_margin
         if self.lane == "LEFT":
             if x > right + margin:
                 return "RIGHT"
@@ -62,7 +73,6 @@ class MovementDetector:
                 return "RIGHT"
             return "MIDDLE"
         return "LEFT" if x < left else "RIGHT" if x > right else "MIDDLE"
-
     def _posture_candidate(self, pose):
         ref = self.references
         size = ref["body_height"]
@@ -82,7 +92,6 @@ class MovementDetector:
         if rises[0] > foot_threshold and rises[1] > foot_threshold and rises[2] > hip_threshold:
             return "JUMP"
         return "STANDING"
-
     def _stable(self, field, candidate, current, now):
         if candidate == current:
             self.pending.pop(field, None)
@@ -121,9 +130,5 @@ class MovementDetector:
                                     self.posture, now)
         if self.lane is None or self.posture is None:
             return invalid
-
-        return {
-            "tracking_ok": True,
-            "target_lane": self.lane,
-            "vertical_action": self.posture
-        }
+        return {"tracking_ok": True, "target_lane": self.lane,
+                "vertical_action": self.posture}
