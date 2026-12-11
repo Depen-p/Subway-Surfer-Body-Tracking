@@ -166,8 +166,14 @@ class MovementDetector:
             self.lane = self.posture = None
             self.pending.clear()
             return invalid
-        x = (pose["left_hip"][0] + pose["right_hip"][0]) / 2
-        self.lane = self._stable("lane", self._lane_candidate(x), self.lane, now)
+        hip_x = (pose["left_hip"][0] + pose["right_hip"][0]) / 2
+        shoulder_x = (pose["left_shoulder"][0] + pose["right_shoulder"][0]) / 2
+
+        # Leaning lets the player steer before their hips cross the line.
+        lean = shoulder_x - hip_x
+        steering_x = shoulder_x + lean
+
+        self.lane = self._stable("lane", self._lane_candidate(steering_x), self.lane, now)
         self.posture = self._stable(
             "posture", self._posture_candidate(pose), self.posture, now
         )
