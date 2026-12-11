@@ -76,17 +76,12 @@ def main():
     weight = user_data()
 
 
-if __name__ == "__main__":
-    main()
-
-
 #---------------2. Calorie Tracker----------------------
 def get_met(activity):
     activity_met = {
-        "STANDING": 1.3,
-        "WALKING": 3.0,
-        "CROUCH": 5.0,
-        "JUMP": 7.0
+    "STANDING": 1.3,
+    "CROUCH": 5.0,
+    "JUMP": 7.0
     }
     activity = activity.upper()
     if activity in activity_met:
@@ -96,7 +91,6 @@ def get_met(activity):
     
 def calculate_calories(weight, MET, duration):
     calories = (MET * 3.5 * weight / 200) * (duration / 60)
-    calories = calories * 1000
     return calories
 
 def initialize_calorie_data():
@@ -107,7 +101,7 @@ def initialize_calorie_data():
     return calorie_data
 
 def update_calories(weight, activity, calorie_data, person_detected):
-    current_time = time.time()
+    current_time = time.monotonic()
     if calorie_data["last_update"] is None:
         calorie_data["last_update"] = current_time
         return calorie_data["total_calories"]
@@ -143,7 +137,7 @@ def create_calorie_window():
 
     calorie_label = tk.Label(
         root,
-        text="0.00 cal",
+        text="0.00 kcal",
         font=("Times New Roman", 24, "bold"),
         fg="green"
     )
@@ -162,8 +156,10 @@ def create_calorie_window():
 
 def update_calorie_display(root, calorie_label, total_calories):
     calorie_label.config(   #to update the calorie in the label
-        text=f"{total_calories:.2f} cal"
+        text=f"{total_calories:.2f} kcal"
     )
     root.update_idletasks()
     root.update()
 
+if __name__ == "__main__":
+    main()
