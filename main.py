@@ -25,7 +25,7 @@ from calibration import StandingCalibration
 from main_temporary import CAMERA_INDEX, COUNTDOWN_SECONDS, MIRROR, label, load_model, pose_from_result
 from movement_rules import LANE_LEFT_BOUNDARY, LANE_RIGHT_BOUNDARY
 from tensorflow_movement import TensorFlowMovementDetector
-from Logic import GameControls
+from Logic.logic import GameControls
 
 def main():
     weight = user_data()
