@@ -2,16 +2,16 @@ import math
 import time
 from shoulder_features import shoulder_features
 # The camera preview uses these same lines to draw the three lanes.
-LANE_LEFT_BOUNDARY = 0.40
-LANE_RIGHT_BOUNDARY = 0.60
+LANE_LEFT_BOUNDARY = 0.35
+LANE_RIGHT_BOUNDARY = 0.65
 
 
 class MovementDetector:
     def __init__(
         self,
         references,
-        lane_margin=0.02,
-        stable_seconds=0.03,
+        lane_margin=0.01,
+        stable_seconds=0.02,
         foot_rise_ratio=0.03,
         hip_rise_ratio=0.02,
         crouch_margin_ratio=0.01,
@@ -117,7 +117,7 @@ class MovementDetector:
         hip_rise = (ref["hip_y"] - hip_y) / size
 
         # Both must rise so a shoulder shrug alone doesn't trigger a jump.
-        if shoulder_rise > 0.15 and hip_rise > 0.08:
+        if shoulder_rise > 0.11 and hip_rise > 0.05:
             return "JUMP"
 
         return "STANDING"
@@ -132,7 +132,7 @@ class MovementDetector:
         )
 
         # Starting thresholds for the rule-based preview.
-        if shoulder_rise > 0.15 and hip_rise > 0.08:
+        if shoulder_rise > 0.11 and hip_rise > 0.05:
             return "JUMP"
         if head_offset > self.crouch_margin_ratio:
             return "CROUCH"
@@ -169,9 +169,9 @@ class MovementDetector:
         hip_x = (pose["left_hip"][0] + pose["right_hip"][0]) / 2
         shoulder_x = (pose["left_shoulder"][0] + pose["right_shoulder"][0]) / 2
 
-        # Leaning lets the player steer before their hips cross the line.
+        # Increase sensitivity when leaning sideways
         lean = shoulder_x - hip_x
-        steering_x = shoulder_x + lean
+        steering_x = shoulder_x + 2.0 * lean
 
         self.lane = self._stable("lane", self._lane_candidate(steering_x), self.lane, now)
         self.posture = self._stable(

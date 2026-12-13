@@ -24,6 +24,11 @@ POINT_INDICES = {
     "right_hip": 12,
 }
 
+WRIST_INDICES = {
+    "left_wrist": 9,
+    "right_wrist": 10,
+}
+
 def load_model():
     try:
         return YOLO(MODEL_NAME)
@@ -34,47 +39,61 @@ def load_model():
 
 
 def pose_from_result(result, width, height):
+
     def failed(reason):
         return {"tracking_ok": False, "reason": reason}
 
-    people = 0 if result.boxes is None else len(result.boxes)
-    if people != 1:
-        return failed(f"Detected {people} people. Need exactly 1.")
+    if result.boxes is None or len(result.boxes) != 1:
+        return failed("Stand in front of the camera.")
 
     if result.keypoints is None or result.keypoints.conf is None:
-        return failed("No pose keypoints available.")
-
-    if width <= 0 or height <= 0:
-        return failed("Invalid camera frame size.")
+        return failed("Cannot detect body points.")
 
     points = result.keypoints.xy[0].cpu().numpy()
     scores = result.keypoints.conf[0].cpu().numpy()
+
     pose = {"tracking_ok": True}
 
-    for name, index in POINT_INDICES.items():
-        if index >= len(points) or index >= len(scores):
-            return failed(f"Missing keypoint: {name}")
+    # Required points for movement detection
+    required_points = {
+        "left_shoulder": 5,
+        "right_shoulder": 6,
+        "left_hip": 11,
+        "right_hip": 12,
+    }
 
+    for name, index in required_points.items():
+        score = float(scores[index])
+
+        if not math.isfinite(score) or score < KP_CONF:
+            return failed(f"{name} confidence too low: {score:.2f}")
+
+        x = float(points[index][0]) / width
+        y = float(points[index][1]) / height
+
+        if not (0 <= x <= 1 and 0 <= y <= 1):
+            return failed(f"Cannot see {name}")
+
+        pose[name] = (x, y)
+
+    # Optional points for jumping and clapping
+    optional_points = {
+        "nose": 0,
+        "left_wrist": 9,
+        "right_wrist": 10,
+    }
+
+    for name, index in optional_points.items():
         score = float(scores[index])
         x = float(points[index][0]) / width
         y = float(points[index][1]) / height
 
-        visible = (
-            math.isfinite(score)
-            and score >= KP_CONF
-            and 0 <= x <= 1
-            and 0 <= y <= 1
-        )
+        threshold = KP_CONF if name == "nose" else 0.4
 
-        if not visible:
-            if name == "nose":
-                continue  # Keep tracking the shoulders and hips.
-            return failed(f"Cannot reliably see {name}.")
-
-        pose[name] = (x, y)
+        if score >= threshold and 0 <= x <= 1 and 0 <= y <= 1:
+            pose[name] = (x, y)
 
     return pose
-
 
 def label(frame, text, y, color=(255, 255, 255)):
     cv2.putText(frame, text, (15, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2)

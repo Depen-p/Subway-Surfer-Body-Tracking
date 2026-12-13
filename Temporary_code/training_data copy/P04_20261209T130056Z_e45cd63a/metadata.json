@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "participant": "P04",
+  "session": "20261209T130056Z_e45cd63a",
+  "references": {
+    "chest_y": 0.4057302596833971,
+    "hip_y": 0.5497542752159966,
+    "left_ankle_y": 0.8691273490587871,
+    "right_ankle_y": 0.8693001574940151,
+    "body_height": 0.6411594665712781
+  },
+  "mirror": true,
+  "keypoint_confidence": 0.5,
+  "width": 640,
+  "height": 480,
+  "nominal_video_fps": 20,
+  "model": "yolo26n-pose.pt",
+  "requested_seconds": 30.0,
+  "features": [
+    "head_offset",
+    "hip_rise",
+    "left_foot_rise",
+    "right_foot_rise"
+  ],
+  "note": "Labels are empty. Manually review frames before training. Use frame_index to match video; CSV time_seconds is capture time.",
+  "status": "complete",
+  "frame_count": 535,
+  "valid_frames": 532,
+  "last_capture_seconds": 29.993778699998074
+}

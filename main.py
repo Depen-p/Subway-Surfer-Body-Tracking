@@ -5,6 +5,9 @@ from pathlib import Path
 import cv2
 import tensorflow as tf
 from threading import Thread, Lock
+from Logic.logic import GameControls
+from pynput.mouse import Controller as MouseController, Button
+
 
 PROJECT_FOLDER = Path(__file__).resolve().parent
 CODE_FOLDER = PROJECT_FOLDER / "Temporary_code"
@@ -13,6 +16,8 @@ CALORIE_FOLDER = Path(__file__).resolve().parent / "Calorie"
 sys.path.append(str(CODE_FOLDER))
 sys.path.append(str(LOGIC_FOLDER))
 sys.path.append(str(CALORIE_FOLDER))
+
+from clap_detector import ClapDetector
 
 from calorie_tracker import (
     user_data,
@@ -75,6 +80,9 @@ def main():
     last_frame_id = -1
 
     controls = GameControls()
+    mouse = MouseController()
+    clap_detector = ClapDetector()
+    clap_display_until = 0
     calibrator = StandingCalibration()
     detector = None
     countdown_end = time.monotonic() + COUNTDOWN_SECONDS
@@ -142,6 +150,12 @@ def main():
                 else:
                     references = calibrator.update(pose, timestamp=now)
                     message = calibrator.status
+
+                    if not pose.get("tracking_ok"):
+                        message = pose.get("reason", "Tracking failed.")
+
+                    elif "nose" not in pose:
+                        message = "Please show your face during calibration."
                     if references is not None:
                         detector = TensorFlowMovementDetector(references, posture_model)
                         controls.reset()
@@ -152,8 +166,18 @@ def main():
                 person_detected = movement["tracking_ok"]
 
                 keys = controls.update(movement)
+
                 if keys:
                     print("KEYS:", keys)
+
+                # Detect clapping and perform a left click
+                if controls.enabled and movement["tracking_ok"]:
+                    if clap_detector.update(pose, width, height):
+                        mouse.click(Button.left, 1)
+                        clap_display_until = time.monotonic() + 0.5
+                        print("CLAP DETECTED - LEFT CLICK")
+                else:
+                    clap_detector.reset()
                 if movement["tracking_ok"]:
                     message = f"LANE: {movement['target_lane']} | POSTURE: {movement['vertical_action']}"
                 else:
@@ -179,6 +203,16 @@ def main():
                 cv2.line(frame, (x, 0), (x, height), (255, 255, 255), 1)
             label(frame, "Subway play | C: recalibrate | Q / F9: quit", 25)
             label(frame, message, 60, (0, 255, 255))
+            if now < clap_display_until:
+                cv2.putText(
+                    frame,
+                    "CLAP DETECTED!",
+                    (15, 100),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.9,
+                    (0, 255, 0),
+                    2
+                )
             if message != last_message:
                 print(message)
                 last_message = message
@@ -207,6 +241,7 @@ def main():
                 break
             if key == ord("c"):
                 calibrator.reset()
+                clap_detector.reset()
                 detector = None
                 countdown_end = now + COUNTDOWN_SECONDS
     finally:

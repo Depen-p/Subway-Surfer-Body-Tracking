@@ -79,7 +79,7 @@ class StandingCalibration:
         if not (
             pose["nose"][1] < shoulder_y < hip_y
             and torso_height > 0.05
-            and 0.40 <= hip_x <= 0.60
+            and 0.35 <= hip_x <= 0.65
         ):
             self._restart_collection("Stand upright in the middle column.")
             return None

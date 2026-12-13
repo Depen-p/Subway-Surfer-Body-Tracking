@@ -1,0 +1,53 @@
+A	.gitignore
+A	.vscode/settings.json
+M	Calorie/__pycache__/calorie_tracker.cpython-314.pyc
+M	Logic/__pycache__/Logic.cpython-314.pyc
+A	Temporary code/__pycache__/shoulder_features.cpython-314.pyc
+A	Temporary code/__pycache__/tensorflow_movement.cpython-314.pyc
+M	Temporary_code/__pycache__/calibration.cpython-314.pyc
+M	Temporary_code/__pycache__/main_temporary.cpython-314.pyc
+M	Temporary_code/__pycache__/movement_rules.cpython-314.pyc
+M	Temporary_code/__pycache__/shoulder_features.cpython-314.pyc
+M	Temporary_code/__pycache__/tensorflow_movement.cpython-314.pyc
+M	Temporary_code/movement_rules.py
+A	Temporary_code/training_data copy/P01_20261208T172215Z_3c6894b4/frames.csv
+A	Temporary_code/training_data copy/P01_20261208T172215Z_3c6894b4/frames_labeled.csv
+A	Temporary_code/training_data copy/P01_20261208T172215Z_3c6894b4/metadata.json
+A	Temporary_code/training_data copy/P01_20261208T172215Z_3c6894b4/video.avi
+A	Temporary_code/training_data copy/P01_20261208T173141Z_2fb48d81/frames.csv
+A	Temporary_code/training_data copy/P01_20261208T173141Z_2fb48d81/frames_labeled.csv
+A	Temporary_code/training_data copy/P01_20261208T173141Z_2fb48d81/metadata.json
+A	Temporary_code/training_data copy/P01_20261208T173141Z_2fb48d81/video.avi
+A	Temporary_code/training_data copy/P01_20261209T120553Z_223cd27f/frames.csv
+A	Temporary_code/training_data copy/P01_20261209T120553Z_223cd27f/frames_labeled.csv
+A	Temporary_code/training_data copy/P01_20261209T120553Z_223cd27f/metadata.json
+A	Temporary_code/training_data copy/P01_20261209T120553Z_223cd27f/video.avi
+A	Temporary_code/training_data copy/P02_20261209T121145Z_8c0dfe24/frames.csv
+A	Temporary_code/training_data copy/P02_20261209T121145Z_8c0dfe24/frames_labeled.csv
+A	Temporary_code/training_data copy/P02_20261209T121145Z_8c0dfe24/metadata.json
+A	Temporary_code/training_data copy/P02_20261209T121145Z_8c0dfe24/video.avi
+A	Temporary_code/training_data copy/P02_20261209T122033Z_1534ea82/frames.csv
+A	Temporary_code/training_data copy/P02_20261209T122033Z_1534ea82/frames_labeled.csv
+A	Temporary_code/training_data copy/P02_20261209T122033Z_1534ea82/metadata.json
+A	Temporary_code/training_data copy/P02_20261209T122033Z_1534ea82/video.avi
+A	Temporary_code/training_data copy/P03_20261209T122529Z_8baf55a0/frames.csv
+A	Temporary_code/training_data copy/P03_20261209T122529Z_8baf55a0/frames_labeled.csv
+A	Temporary_code/training_data copy/P03_20261209T122529Z_8baf55a0/metadata.json
+A	Temporary_code/training_data copy/P03_20261209T122529Z_8baf55a0/video.avi
+A	Temporary_code/training_data copy/P03_20261209T122637Z_11a8127e/frames.csv
+A	Temporary_code/training_data copy/P03_20261209T122637Z_11a8127e/frames_labeled.csv
+A	Temporary_code/training_data copy/P03_20261209T122637Z_11a8127e/metadata.json
+A	Temporary_code/training_data copy/P03_20261209T122637Z_11a8127e/video.avi
+A	Temporary_code/training_data copy/P04_20261209T130056Z_e45cd63a/frames.csv
+A	Temporary_code/training_data copy/P04_20261209T130056Z_e45cd63a/frames_labeled.csv
+A	Temporary_code/training_data copy/P04_20261209T130056Z_e45cd63a/metadata.json
+A	Temporary_code/training_data copy/P04_20261209T130056Z_e45cd63a/video.avi
+A	Temporary_code/training_data copy/P04_20261209T130154Z_4991225a/frames.csv
+A	Temporary_code/training_data copy/P04_20261209T130154Z_4991225a/frames_labeled.csv
+A	Temporary_code/training_data copy/P04_20261209T130154Z_4991225a/metadata.json
+A	Temporary_code/training_data copy/P04_20261209T130154Z_4991225a/video.avi
+A	Temporary_code/training_data copy/cleaned_dataset.csv
+A	Temporary_code/training_data copy/cleaning_dataset.py
+A	Temporary_code/training_data copy/merged_dataset.csv
+A	Temporary_code/training_data copy/merged_dataset.py
+M	main.py
