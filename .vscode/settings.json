@@ -1,6 +1,6 @@
 {
     "python.analysis.extraPaths": [
-        "./Temporary_code",
+        "./Movement",
         "./Logic",
         "./Calorie"
     ]
