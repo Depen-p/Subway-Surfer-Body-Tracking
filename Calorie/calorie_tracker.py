@@ -131,14 +131,15 @@ def create_calorie_window():
     title = tk.Label(
         root,
         text="CALORIES BURNED",
-        font=("Times New Roman", 16, "bold")
+        font=("Comic Sans MS", 16, "bold"),
+        fg="orange"
     )
     title.pack(pady=20)
 
     calorie_label = tk.Label(
         root,
         text="0.00 kcal",
-        font=("Times New Roman", 24, "bold"),
+        font=("Comic Sans MS", 24, "bold"),
         fg="green"
     )
     calorie_label.pack(pady=10)
@@ -146,7 +147,8 @@ def create_calorie_window():
     info_label = tk.Label(
         root,
         text="Keep moving!",
-        font=("Times New Roman", 11)
+        font=("Comic Sans MS", 11),
+        fg="blue"
     )
     info_label.pack()
 
