@@ -5,7 +5,6 @@ from pathlib import Path
 import cv2
 import tensorflow as tf
 from threading import Thread, Lock
-from Logic.logic import GameControls
 from pynput.mouse import Controller as MouseController, Button
 
 
