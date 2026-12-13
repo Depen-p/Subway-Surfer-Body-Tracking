@@ -13,9 +13,9 @@ PROJECT_FOLDER = Path(__file__).resolve().parent
 CODE_FOLDER = PROJECT_FOLDER / "Temporary_code"
 LOGIC_FOLDER = PROJECT_FOLDER / "Logic"
 CALORIE_FOLDER = Path(__file__).resolve().parent / "Calorie"
-sys.path.append(str(CODE_FOLDER))
-sys.path.append(str(LOGIC_FOLDER))
-sys.path.append(str(CALORIE_FOLDER))
+sys.path.insert(0,str(CODE_FOLDER))
+sys.path.insert(0,str(LOGIC_FOLDER))
+sys.path.insert(0,str(CALORIE_FOLDER))
 
 from clap_detector import ClapDetector
 
@@ -30,7 +30,7 @@ from calibration import StandingCalibration
 from main_temporary import CAMERA_INDEX, COUNTDOWN_SECONDS, MIRROR, label, load_model, pose_from_result
 from movement_rules import LANE_LEFT_BOUNDARY, LANE_RIGHT_BOUNDARY
 from tensorflow_movement import TensorFlowMovementDetector
-from Logic.logic import GameControls
+from Logic import GameControls
 
 class CameraStream:
     def __init__(self, index):
