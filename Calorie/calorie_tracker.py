@@ -80,7 +80,7 @@ def main():
 def get_met(activity):
     activity_met = {
     "STANDING": 1.3,
-    "CROUCH": 5.0,
+    "CROUCH": 3.8,
     "JUMP": 7.0
     }
     activity = activity.upper()
