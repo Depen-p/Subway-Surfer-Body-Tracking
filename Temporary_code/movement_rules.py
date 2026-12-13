@@ -11,7 +11,7 @@ class MovementDetector:
         self,
         references,
         lane_margin=0.02,
-        stable_seconds=0.06,
+        stable_seconds=0.03,
         foot_rise_ratio=0.03,
         hip_rise_ratio=0.02,
         crouch_margin_ratio=0.01,
