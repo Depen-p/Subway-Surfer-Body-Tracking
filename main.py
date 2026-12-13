@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 import cv2
 import tensorflow as tf
-
+from threading import Thread, Lock
 
 PROJECT_FOLDER = Path(__file__).resolve().parent
 CODE_FOLDER = PROJECT_FOLDER / "Temporary_code"
@@ -27,6 +27,43 @@ from movement_rules import LANE_LEFT_BOUNDARY, LANE_RIGHT_BOUNDARY
 from tensorflow_movement import TensorFlowMovementDetector
 from Logic import GameControls
 
+class CameraStream:
+    def __init__(self, index):
+        self.camera = cv2.VideoCapture(index)
+
+        self.camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        self.camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+        self.camera.set(cv2.CAP_PROP_FPS, 30)
+        self.camera.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+
+        self.lock = Lock()
+        self.running = True
+        self.frame = None
+        self.frame_id = 0
+
+        self.thread = Thread(target=self.capture, daemon=True)
+        self.thread.start()
+
+    def capture(self):
+        while self.running:
+            success, frame = self.camera.read()
+
+            if not success:
+                self.running = False
+                break
+
+            with self.lock:
+                self.frame = frame
+                self.frame_id += 1
+
+    def read(self):
+        with self.lock:
+            return self.frame_id, self.frame
+
+    def release(self):
+        self.running = False
+        self.thread.join()
+        self.camera.release()
 def main():
     weight = user_data()
     calorie_root, calorie_label = create_calorie_window()
@@ -34,33 +71,64 @@ def main():
 
     posture_model = tf.keras.models.load_model(CODE_FOLDER / "shoulder_posture.keras", compile=False)
     pose_model = load_model()
-    camera = cv2.VideoCapture(CAMERA_INDEX)
-    if not camera.isOpened():
-        print("Could not open the webcam.")
-        calorie_root.destroy()
-        return
+    camera = CameraStream(CAMERA_INDEX)
+    last_frame_id = -1
 
     controls = GameControls()
     calibrator = StandingCalibration()
     detector = None
     countdown_end = time.monotonic() + COUNTDOWN_SECONDS
     last_message = None
+    last_calorie_update = 0
+    # Set up the camera preview
+    cv2.namedWindow("Subway play", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("Subway play", 400, 300)
+    cv2.moveWindow("Subway play", 20, 40)
+
+    # Keep the camera visible while playing
+    cv2.setWindowProperty(
+        "Subway play", cv2.WND_PROP_TOPMOST, 1
+    )
+
+    # Position the calorie window below the camera
+    calorie_root.geometry("+20+400")
+    calorie_root.attributes("-topmost", True)
+
+    # FPS counter
+    fps_start = time.monotonic()
+    frame_count = 0
+    fps = 0
     print("Stand in the middle. After calibration, click the Subway Surfers window.")
     print("Camera window: Q quits, C recalibrates. Any window: F9 quits.")
 
     try:
         while not controls.quit_requested:
-            ok, frame = camera.read()
-            if not ok:
-                print("Could not read the camera frame.")
+            frame_id, frame = camera.read()
+
+            if not camera.running:
+                print("Camera disconnected.")
                 break
+
+            if frame is None or frame_id == last_frame_id:
+                cv2.waitKey(1)
+                time.sleep(0.001)
+                continue
+
+            last_frame_id = frame_id
+            frame = frame.copy()
             if MIRROR:
                 frame = cv2.flip(frame, 1)
 
             height, width = frame.shape[:2]
-            result = pose_model(frame, verbose=False, conf=0.4)[0]
+            result = pose_model(
+                frame,
+                imgsz=320,
+                verbose=False,
+                conf=0.4,
+                max_det=1
+            )[0]
+
             pose = pose_from_result(result, width, height)
-            frame = result.plot()
             now = time.monotonic()
 
             # Default: do not count calories during calibration
@@ -98,11 +166,13 @@ def main():
                 person_detected
             )
 
-            update_calorie_display(
-                calorie_root,
-                calorie_label,
-                total_calories
-            )
+            if now - last_calorie_update >= 0.25:
+                update_calorie_display(
+                    calorie_root,
+                    calorie_label,
+                    total_calories
+                )
+                last_calorie_update = now
 
             for boundary in (LANE_LEFT_BOUNDARY, LANE_RIGHT_BOUNDARY):
                 x = int(width * boundary)
@@ -112,6 +182,24 @@ def main():
             if message != last_message:
                 print(message)
                 last_message = message
+
+            frame_count += 1
+            elapsed = time.monotonic() - fps_start
+
+            if elapsed >= 1:
+                fps = frame_count / elapsed
+                frame_count = 0
+                fps_start = time.monotonic()
+
+            cv2.putText(
+                frame,
+                f"FPS: {fps:.1f}",
+                (15, height - 20),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (0, 255, 0),
+                2
+            )
 
             cv2.imshow("Subway play", frame)
             key = cv2.waitKey(1) & 0xFF
