@@ -10,7 +10,7 @@ import uuid
 
 import cv2
 from calibration import StandingCalibration
-from main import (
+from pose_detection import (
     load_model,
     pose_from_result,
     label,

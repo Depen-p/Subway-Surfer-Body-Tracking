@@ -10,7 +10,7 @@ from pynput.mouse import Controller as MouseController, Button
 
 
 PROJECT_FOLDER = Path(__file__).resolve().parent
-CODE_FOLDER = PROJECT_FOLDER / "Temporary_code"
+CODE_FOLDER = PROJECT_FOLDER / "Movement"
 LOGIC_FOLDER = PROJECT_FOLDER / "Logic"
 CALORIE_FOLDER = Path(__file__).resolve().parent / "Calorie"
 sys.path.insert(0,str(CODE_FOLDER))
@@ -27,10 +27,9 @@ from calorie_tracker import (
     update_calorie_display
 )
 from calibration import StandingCalibration
-from main_temporary import CAMERA_INDEX, COUNTDOWN_SECONDS, MIRROR, label, load_model, pose_from_result
+from pose_detection import CAMERA_INDEX, COUNTDOWN_SECONDS, MIRROR, label, load_model, pose_from_result
 from movement_rules import LANE_LEFT_BOUNDARY, LANE_RIGHT_BOUNDARY
 from tensorflow_movement import TensorFlowMovementDetector
-from Logic import GameControls
 
 class CameraStream:
     def __init__(self, index):
