@@ -92,6 +92,7 @@ def get_met(activity):  #to determine the MET value based on the activity perfor
 def calculate_calories(weight, MET, duration):  #the formula to calculate the calories based on MET
     calories = (MET * 3.5 * weight / 200) * (duration / 60) #the formula is taken from
     return calories   #Herrmann, S. D., et al. (2024). 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. Journal of Sport and Health Science.
+                      #Lee, et al. (2025). A Personalized Energy Expenditure Estimation Method Using Modified MET and Heart Rate-Based DQN. Sensors, 25(11), 3416.
 
 def initialize_calorie_data():
     calorie_data = {    #stores the total calories burned by the player
