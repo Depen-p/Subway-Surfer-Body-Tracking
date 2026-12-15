@@ -77,8 +77,9 @@ def main(): #to start the user information input process
 
 
 #---------------2. Calorie Tracker----------------------
-def get_met(activity):  #to determine the MET value based on the activity performed by the player
-    activity_met = {    #the value of this MET is based on Compendium of Physical Activities and 
+#to determine the MET value based on the activity performed by the player
+def get_met(activity):  
+    activity_met = {    #the values of this MET is based on 2024 Adult Compendium of Physical Activities 
     "STANDING": 1.3,
     "CROUCH": 3.8,
     "JUMP": 7.0
