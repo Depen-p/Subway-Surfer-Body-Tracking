@@ -91,7 +91,7 @@ def get_met(activity):
         return 0    #if not in the dictionary, return 0
     
 def calculate_calories(weight, MET, duration):  #the formula to calculate the calories based on MET
-    calories = (MET * 3.5 * weight / 200) * (duration / 60) #the formula is taken from
+    calories = (MET * 3.5 * weight / 200) * (duration / 60) #the formula is taken from:
     return calories   #Herrmann, S. D., et al. (2024). 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. Journal of Sport and Health Science.
                       #Lee, et al. (2025). A Personalized Energy Expenditure Estimation Method Using Modified MET and Heart Rate-Based DQN. Sensors, 25(11), 3416.
 
