@@ -109,43 +109,44 @@ def calculate_calories(weight, MET, duration):
                       #Lee, et al. (2025). A Personalized Energy Expenditure Estimation Method Using Modified MET and Heart Rate-Based DQN. Sensors, 25(11), 3416.
 
 def initialize_calorie_data():
-    calorie_data = {    #stores the total calories burned by the player
-        "total_calories": 0, #initially, the value is 0 because the player has not started any activity yet
-        "last_update": None #stores the time when the calorie calculation was last updated
-    }                       #initially, its value is None because no previous calculation has been performed
+    calorie_data = {            #stores the total calories burned by the player
+        "total_calories": 0,    #initially, the value is 0 because the player has not started any activity yet
+        "last_update": None     #stores the time when the calorie calculation was last updated
+    }                           #initially, its value is None because no previous calculation has been performed
     return calorie_data
 
 #To continuously update the total calories burned based on the player's detected activity
 def update_calories(weight, activity, calorie_data, person_detected):   
-    current_time = time.monotonic() #retrieves the current monotonic time
+    current_time = time.monotonic()                         #retrieves the current monotonic time
     if calorie_data["last_update"] is None:
         calorie_data["last_update"] = current_time
         return calorie_data["total_calories"]
     duration = current_time - calorie_data["last_update"]   #calculates how much time has passed since the previous update
     calorie_data["last_update"] = current_time
     if not person_detected:
-        return calorie_data["total_calories"]   #if the camera cannot detect the player, the program does not add any calories
-    if activity is None:    #if no activity is recognized, the program does not calculate additional calories
+        return calorie_data["total_calories"]               #if the camera cannot detect the player, the program does not add any calories
+    if activity is None:                                    #if no activity is recognized, the program does not calculate additional calories
         return calorie_data["total_calories"]
     MET = get_met(activity)
     if MET == 0:
-        return calorie_data["total_calories"]   #if the activity is not recognized and its MET value is 0, the program skips the calorie calculation
-    calories = calculate_calories( #to calculate the calories burned using the player's weight, MET value, and activity duration
+        return calorie_data["total_calories"]              #if the activity is not recognized and its MET value is 0, the program skips the calorie calculation
+    calories = calculate_calories(                         #to calculate the calories burned using the player's weight, MET value, and activity duration
         weight,
         MET,
         duration
     )
-    calorie_data["total_calories"] += calories  #the newly calculated calories are added to the previous total
-    return calorie_data["total_calories"]   #to display the value in the window
+    calorie_data["total_calories"] += calories      #the newly calculated calories are added to the previous total
+    return calorie_data["total_calories"]           #to display the value in the window
 
 #To create a separate window that displays the total calories burned
 def create_calorie_window():
     root = tk.Tk()
     root.title("Calorie Tracker")
-    root.geometry("350x200") #window size
+    root.geometry("350x200")        #window size
     root.resizable(False, False)    #prevents users from resizing the window
 
-    title = tk.Label(   #creating the title
+    #creating the title
+    title = tk.Label(   
         root,
         text="CALORIES BURNED",
         font=("Comic Sans MS", 16, "bold"),
@@ -177,7 +178,7 @@ def create_calorie_window():
 
 #To update the calorie value displayed in the Calorie Tracker window
 def update_calorie_display(root, calorie_label, total_calories):
-    calorie_label.config(   #changes the appearance or content of the label
+    calorie_label.config(                   #changes the appearance or content of the label
         text=f"{total_calories:.2f} kcal"   #formats the calorie value to two decimal places
     )
     #These commands help refresh the Tkinter window
