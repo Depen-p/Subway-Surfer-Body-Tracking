@@ -14,7 +14,7 @@ Before running the program, users should prepare the following:
 - A working webcam.
 - A stable internet connection to access the Subway Surfers game.
 - Sufficient space in front of the camera to perform body movements.
-- Good lighting so the webcam can detect the player's body clearly.
+- Good lighting so the web camera can detect the player's body clearly.
 
 **Software Requirements**
 - Python installed on the computer.
