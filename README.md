@@ -1,8 +1,8 @@
-# INTERACTIVE GAME EXERCISE
+# SUBWAY SURFERS EXERCISE TRACKER
 
 ### 1. Program Overview
 
-Interactive Game Exercise is a Python-based application that allows users to control any single-player endless running games using body movements detected through a webcam. Using a webcam and AI-powered human pose detection, the program recognizes physical movements such as jumping, ducking, moving left, and moving right. These movements are translated into keyboard inputs, allowing users to interact with games such as Subway Surfers without using a physical keyboard. The program uses computer vision and machine learning to detect the player's body posture and recognize movements. It also estimates the calories burned based on the player's weight, detected activity, and activity duration.
+Subway Surfers Exercise Tracker is a Python-based application that allows users to control Subway Surfer game using body movements detected through a webcam. Using a webcam and AI-powered human pose detection, the program recognizes physical movements such as jumping, ducking, moving left, and moving right. These movements are translated into keyboard inputs, allowing users to interact with games such as Subway Surfers without using a physical keyboard. The program uses computer vision and machine learning to detect the player's body posture and recognize movements. It also estimates the calories burned based on the player's weight, detected activity, and activity duration.
 The application provides an interactive gaming experience while allowing users to monitor their estimated calorie consumption.
 
 ### 2. System Requirements
