@@ -5,8 +5,8 @@ import tkinter as tk
 from tkinter import messagebox
 import time
 
-
-def user_data():    #to create a Player Information window where users can enter their weight.
+#to create a Player Information window where users can enter their weight.
+def user_data():    
     root = tk.Tk()
     root.title("Player Information")
     root.geometry("350x230")
@@ -19,14 +19,16 @@ def user_data():    #to create a Player Information window where users can enter
     )
     title.pack(pady=20)
 
-    weight_label = tk.Label(    #creating the weight label
+    #creating the weight label
+    weight_label = tk.Label(    
         root,
         text="Enter your weight (kg): ",
         font=("Times New Roman", 12)
     )
     weight_label.pack()
 
-    weight_entry = tk.Entry(    #creating the weight input box
+    #creating the weight input box
+    weight_entry = tk.Entry(    
         root,
         font=("Times New Roman", 12),
         justify="center"
@@ -39,7 +41,8 @@ def user_data():    #to create a Player Information window where users can enter
         try:
             weight = float(weight_entry.get())
 
-            if weight <= 0: #checks whether the weight is less than or equal to zero.
+            #checks whether the weight is less than or equal to zero
+            if weight <= 0: 
                 messagebox.showerror(
                     "Invalid input",
                     "Weight must be greater than 0."
@@ -49,13 +52,15 @@ def user_data():    #to create a Player Information window where users can enter
             user_data["weight"] = weight
             root.destroy()  #to close the window after the user enter a valid values
 
-        except ValueError:  #checks whether user enters letters or other invalid values
+        #checks whether user enters letters or other invalid values
+        except ValueError: 
             messagebox.showerror(
                 "Invalid input",
                 "Please enter a valid number."
             )
 
-    submit_button = tk.Button(  #to create a Submit button that allows users to confirm their weight
+    #to create a Submit button that allows users to confirm their weight
+    submit_button = tk.Button(  
         root,
         text="Submit",
         font=("Times New Roman", 12, "bold"),
@@ -64,15 +69,18 @@ def user_data():    #to create a Player Information window where users can enter
     )
     submit_button.pack(pady=15)
 
-    root.mainloop() #keeps the window running and waits for user interactions
+    #keeps the window running and waits for user interactions
+    root.mainloop() 
 
-    if not user_data:   #checks whether the dictionary is still empty
+    #checks whether the dictionary is still empty
+    if not user_data:   
         raise SystemExit("User cancelled the input window.")
 
-    return user_data["weight"]  #returns the player's weight so it can be used in the calorie calculation
+    #returns the player's weight so it can be used in the calorie calculation
+    return user_data["weight"]  
 
-
-def main(): #to start the user information input process
+#to start the user information input process
+def main(): 
     weight = user_data()    #returns the entered weight
 
 
@@ -84,13 +92,18 @@ def get_met(activity):
     "CROUCH": 3.8,
     "JUMP": 7.0
     }
-    activity = activity.upper() #to converts the activity name into uppercase letters
-    if activity in activity_met:    #to return the MET value if the activity is in the dictionary
+
+    #to converts the activity name into uppercase letters
+    activity = activity.upper() 
+
+    #to return the MET value if the activity is in the dictionary
+    if activity in activity_met:   
         return activity_met[activity]
     else:
         return 0    #if not in the dictionary, return 0
-    
-def calculate_calories(weight, MET, duration):  #the formula to calculate the calories based on MET
+
+#the formula to calculate the calories based on MET5
+def calculate_calories(weight, MET, duration):  
     calories = (MET * 3.5 * weight / 200) * (duration / 60) #the formula is taken from:
     return calories   #Herrmann, S. D., et al. (2024). 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. Journal of Sport and Health Science.
                       #Lee, et al. (2025). A Personalized Energy Expenditure Estimation Method Using Modified MET and Heart Rate-Based DQN. Sensors, 25(11), 3416.
@@ -116,7 +129,7 @@ def update_calories(weight, activity, calorie_data, person_detected):
         return calorie_data["total_calories"]
     MET = get_met(activity)
     if MET == 0:
-        return calorie_data["total_calories"]   #if the activity is not recognized and its MET value is 0, the program skips the calorie calculation.
+        return calorie_data["total_calories"]   #if the activity is not recognized and its MET value is 0, the program skips the calorie calculation
     calories = calculate_calories( #to calculate the calories burned using the player's weight, MET value, and activity duration
         weight,
         MET,
@@ -140,7 +153,7 @@ def create_calorie_window():
     )
     title.pack(pady=20)
 
-    # #create the label to display the total calories burned
+    #create the label to display the total calories burned
     calorie_label = tk.Label(  
         root,
         text="0.00 kcal",
