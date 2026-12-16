@@ -14,7 +14,7 @@ class GameControls:              #game controls for Subway Surfers
         self.quit_requested = False   
         self.enabled = True           
         Listener(on_press=self._hotkey, daemon=True).start() #press f8 to toggle sending keys, f9 to quit, f10 to resync
-        self.reset()
+        self.reset()   
 
     def reset(self):
         self.game_lane = "MIDDLE"   #reset the game lane to middle
